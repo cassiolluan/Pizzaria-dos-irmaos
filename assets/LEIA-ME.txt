@@ -1,0 +1,3 @@
+Assets do projeto Pizzaria dos Irmãos.
+- fluxogramas/: oito diagramas PNG, arquivo Mermaid editável e PDF completo.
+- prints/: dez capturas de tela fornecidas pela equipe, convertidas para PNG para compatibilidade com o GitHub.
