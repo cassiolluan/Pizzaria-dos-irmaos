@@ -1,8 +1,10 @@
 # Pizzaria dos Irmãos
 
-Sistema de gerenciamento de pedidos, mesas, caixa e delivery, desenvolvido em Python com persistência de dados em SQLite. O programa funciona em modo texto (terminal), apresentando menus para que o usuário registre pedidos, acompanhe seu andamento e controle operações financeiras da pizzaria.
+Sistema de gerenciamento de pedidos, mesas, pagamentos, caixa e delivery, desenvolvido em Python com persistência de dados em SQLite. O programa funciona em modo texto (terminal), permitindo registrar pedidos, acompanhar seu andamento, controlar operações financeiras e consultar relatórios de vendas.
 
 > **Projeto acadêmico** — Disciplina: Coding · Turma: 2º período — manhã.
+
+---
 
 ## Sumário
 
@@ -23,19 +25,23 @@ Sistema de gerenciamento de pedidos, mesas, caixa e delivery, desenvolvido em Py
 
 ## 1. Apresentação do projeto
 
-O **Pizzaria dos Irmãos** é um sistema de gerenciamento desenvolvido para centralizar operações comuns de uma pizzaria em uma aplicação de terminal. Seu objetivo é organizar o cadastro operacional de pedidos, o acompanhamento de mesas e entregas, o registro de pagamentos e o controle de caixa.
+O **Pizzaria dos Irmãos** é um sistema de gerenciamento desenvolvido para centralizar operações comuns de uma pizzaria em uma aplicação de terminal.
 
-O projeto aborda dificuldades associadas ao controle manual e à dispersão de informações, como retrabalho, dificuldade para localizar pedidos e risco de inconsistências entre pedidos, pagamentos e disponibilidade das mesas. Para isso, utiliza funções, validações de entrada e armazenamento persistente em um banco de dados SQLite.
+O projeto busca solucionar dificuldades associadas ao controle manual e à dispersão de informações, como retrabalho, dificuldade para localizar pedidos, inconsistências nos pagamentos e problemas no acompanhamento das mesas e entregas.
 
-O sistema é uma aplicação de linha de comando: a interação ocorre por meio de opções numéricas, mensagens e solicitações de dados digitados pelo usuário. Não há interface gráfica implementada no código entregue.
+Para isso, o sistema utiliza funções, estruturas condicionais, laços de repetição, validações de entrada e armazenamento persistente em um banco de dados SQLite.
+
+A aplicação permite gerenciar pedidos, consultar produtos, controlar mesas, registrar pagamentos, acompanhar entregas, administrar o caixa, realizar estornos e gerar relatórios financeiros.
+
+O sistema funciona por meio de menus interativos no terminal. Não possui interface gráfica nesta versão.
 
 ## 2. Integrantes da equipe
 
-**Equipe: Pizzaria dos Irmãos**  
+**Equipe:** Pizzaria dos Irmãos  
 **Turma:** 2º período — manhã  
 **Disciplina:** Coding
 
-| Integrante | Responsabilidade indicada na apresentação |
+| Integrante | Responsabilidade |
 |---|---|
 | Cassio | README e GitHub |
 | Caio Victor | Funções de menu e slides |
@@ -43,33 +49,43 @@ O sistema é uma aplicação de linha de comando: a interação ocorre por meio 
 | Nilson | Funções de caixa e pedido |
 | Jim Allan | Testes e correções |
 
-A apresentação também destaca que todos os integrantes devem conhecer o funcionamento geral do projeto.
+Todos os integrantes devem conhecer o funcionamento geral do projeto e suas principais funcionalidades.
 
 ## 3. Tecnologias utilizadas
 
 | Tecnologia / recurso | Utilização no projeto |
 |---|---|
 | **Python** | Linguagem utilizada na implementação das regras, menus, validações e operações do sistema. |
-| **SQLite** | Banco de dados relacional utilizado para armazenar produtos, mesas, pedidos, itens, entregas, caixas, movimentações e cortesias. |
-| **`sqlite3`** | Módulo da biblioteca padrão do Python usado para conectar ao SQLite e executar comandos SQL. |
-| **`decimal`** | Utilizado para representar e calcular valores monetários com `Decimal`, reduzindo problemas de precisão comuns em cálculos com ponto flutuante. |
-| **`datetime`** | Utilizado para registrar datas e horários de abertura, fechamento, movimentações e cortesias. |
+| **SQLite** | Banco de dados relacional utilizado para armazenar produtos, mesas, pedidos, pagamentos, caixas e demais registros. |
+| **`sqlite3`** | Módulo da biblioteca padrão do Python utilizado para conectar ao banco SQLite e executar comandos SQL. |
+| **`decimal`** | Utilizado para representar e realizar cálculos monetários com maior precisão. |
+| **`datetime`** | Utilizado para registrar datas e horários de operações. |
 | **SQL** | Linguagem utilizada para criar tabelas, consultar registros, inserir dados e atualizar informações. |
-| **Visual Studio Code (VS Code)** | Ambiente recomendado neste documento para editar e executar o arquivo Python; não é uma dependência do programa. |
+| **Visual Studio Code** | Ambiente recomendado para editar e executar o código Python. |
 
-**Dependências externas Python:** o código analisado importa somente módulos da biblioteca padrão (`sqlite3`, `decimal` e `datetime`). Portanto, não há instalação de pacotes com `pip` nem arquivo `requirements.txt` necessário para executar a versão atual.
+### Bibliotecas utilizadas
+
+O código utiliza exclusivamente módulos da biblioteca padrão do Python:
+
+```python
+import sqlite3
+from decimal import Decimal, InvalidOperation
+from datetime import datetime
+```
+
+Portanto, não é necessário instalar bibliotecas externas com `pip` para executar o programa.
 
 ## 4. Funcionalidades do sistema
 
 ### 4.1. Menu principal
 
-Ao iniciar, o sistema prepara o banco de dados e apresenta um menu com as opções de 0 a 15. Após a execução de uma funcionalidade, o fluxo retorna ao menu principal. A opção `0` encerra o programa.
+Ao iniciar, o sistema prepara o banco de dados e apresenta um menu com opções numeradas de 0 a 17.
 
 | Opção | Funcionalidade |
 |---:|---|
-| 1 | Acessar o sistema de caixa |
+| 1 | Sistema de caixa |
 | 2 | Criar novo pedido |
-| 3 | Consultar um pedido pelo número |
+| 3 | Consultar pedido |
 | 4 | Listar todos os pedidos |
 | 5 | Realizar pagamento |
 | 6 | Atualizar status do pedido |
@@ -79,421 +95,622 @@ Ao iniciar, o sistema prepara o banco de dados e apresenta um menu com as opçõ
 | 10 | Ocupar mesa |
 | 11 | Liberar mesa |
 | 12 | Reservar mesa |
-| 13 | Listar entregas pendentes |
+| 13 | Listar entregas |
 | 14 | Atualizar entrega |
-| 15 | Exibir relatório geral de vendas |
+| 15 | Relatório geral de vendas |
+| 16 | Finalizar pedido |
+| 17 | Estornar pedido pago |
 | 0 | Sair do sistema |
 
-### 4.2. Pedidos
+Após executar uma funcionalidade, o sistema retorna ao menu principal, mantendo o ciclo de utilização até que o usuário escolha a opção `0`.
 
-- Solicita o nome do cliente e o tipo de atendimento: mesa, balcão ou delivery.
-- Para mesa, apresenta as mesas de 1 a 10, verifica se há pedido ativo associado e atualiza a mesa para `Ocupada`.
-- Para delivery, solicita rua, número e bairro; o complemento é opcional. A taxa de entrega está definida no código como **R$ 9,00**.
-- Cria o pedido no banco e, para delivery, cria também o registro correspondente na tabela `entregas`.
-- Permite selecionar produtos pelo nome completo. Para pizzas, o tamanho deve ser informado, por exemplo, `Pizza de Frango (M)`.
-- Valida a quantidade entre 1 e 999 e permite adicionar mais produtos ao mesmo pedido.
-- Se o mesmo produto for adicionado novamente ao pedido, a quantidade existente é somada.
-- Exibe os dados do pedido, produtos, subtotais, taxa quando aplicável, total e situação do pagamento.
+### 4.2. Sistema de pedidos
 
-**Particularidade do código:** pedidos de mesa são gravados com `tipo = 'balcao'` e identificados pela presença de `mesa_id`. O tipo `entrega` é utilizado para pedidos de delivery.
+O gerenciamento de pedidos permite:
 
-### 4.3. Consultas e cardápio
+- Registrar o nome do cliente.
+- Selecionar o tipo de atendimento: mesa, balcão ou delivery.
+- Selecionar uma mesa entre as dez disponíveis.
+- Verificar se já existe outro pedido ativo associado à mesa.
+- Informar endereço de entrega, incluindo rua, número, bairro e complemento opcional.
+- Adicionar produtos ao pedido.
+- Informar a quantidade desejada.
+- Somar quantidades quando um mesmo produto é adicionado novamente.
+- Consultar os dados completos do pedido.
 
-- Exibe produtos organizados nas categorias pizzas, sobremesas e bebidas.
-- Consulta um pedido por seu identificador e apresenta seus dados e itens.
-- Lista pedidos em ordem decrescente de identificador.
-- Calcula o total somando quantidade × preço unitário e, quando existente, a taxa de entrega.
-- Exibe cortesias separadamente dos itens pagos.
+A taxa de entrega está definida no código como **R$ 9,00**.
 
-O cardápio inicial inserido quando a tabela `produtos` está vazia contém pizzas em três tamanhos (P, M e G), sobremesas e bebidas. O programa não apresenta, nesta versão, opções de cadastro, edição ou exclusão de produtos pelo menu.
+Os pedidos ficam armazenados no banco de dados, permitindo consultas posteriores.
 
-### 4.4. Pagamentos
+### 4.3. Cardápio e produtos
 
-- Exige que exista um caixa aberto antes de iniciar o pagamento.
-- Verifica se o pedido existe, se ainda não foi pago, se não está cancelado e se possui pelo menos um item.
-- Oferece as formas de pagamento **Dinheiro**, **Pix** e **Cartão**.
-- Para dinheiro, solicita um valor recebido igual ou superior ao total e calcula o troco.
-- Compara o troco necessário com o dinheiro físico disponível no caixa.
-- Se não houver dinheiro físico suficiente para o troco, registra uma cortesia: refrigerante quando o troco for inferior a R$ 10,00; caso contrário, pizza de calabresa. Nessa situação, o troco é definido como zero.
-- Solicita confirmação de recebimento antes de registrar o pagamento.
-- Atualiza o pedido com forma de pagamento, valores e identificação do caixa.
+O sistema apresenta o cardápio organizado em três categorias:
 
-### 4.5. Status e cancelamento
+- Pizzas.
+- Sobremesas.
+- Bebidas.
 
-Os status internos utilizados são `aberto`, `em_preparo`, `pronto`, `entregue` e `cancelado`.
+As pizzas possuem três tamanhos:
 
-- A atualização percorre o fluxo `aberto` → `em_preparo` → `pronto` → `entregue`.
-- Para delivery no status `pronto`, o sistema pergunta se o entregador saiu. Se confirmado, marca `saiu_entrega = 1` e mantém o status `pronto`; a listagem passa a apresentar “Saiu para entrega”.
-- Quando um pedido associado a uma mesa chega ao status `entregue`, a mesa é liberada.
-- O cancelamento não é permitido para pedidos já entregues, já cancelados ou pagos. Para pedidos pagos, a mensagem do sistema orienta realizar o estorno antes do cancelamento.
-- O cancelamento exige confirmação e, se o pedido estiver associado a uma mesa, libera a mesa.
+- P — Pequena.
+- M — Média.
+- G — Grande.
 
-### 4.6. Mesas
+Para selecionar uma pizza, é necessário informar seu nome completo, incluindo o tamanho.
 
-- Exibe o número e o status das dez mesas criadas na inicialização.
-- Permite ocupar ou reservar uma mesa somente quando seu status é `Disponivel`.
-- Permite liberar uma mesa que ainda não esteja disponível, desde que não exista pedido associado em andamento (status diferente de entregue ou cancelado).
-- Ao criar um pedido para mesa, o sistema verifica se existe outro pedido ativo associado àquela mesa.
+Exemplo:
 
-### 4.7. Caixa
+```text
+Pizza de Calabresa (M)
+```
 
-O submenu do caixa oferece:
+O programa também valida a existência do produto informado e apresenta uma mensagem quando não encontra o item.
 
-1. Abrir caixa, informando o dinheiro inicial; não permite abrir outro enquanto houver um caixa aberto.
-2. Consultar resumo de vendas por forma de pagamento, faturamento, quantidade de pedidos, entradas, retiradas e dinheiro físico.
-3. Registrar entrada ou retirada, com valor maior que zero e motivo obrigatório. Retiradas não podem superar o dinheiro físico disponível.
-4. Fechar caixa, informar o dinheiro contado, calcular diferença entre o valor contado e o esperado e confirmar o fechamento.
-5. Consultar o histórico dos caixas.
+O cardápio inicial é cadastrado automaticamente quando a tabela de produtos está vazia.
 
-O cálculo de dinheiro físico considera o valor inicial, o valor de pagamentos em dinheiro descontado do troco, as entradas e as retiradas.
+**Observação:** nesta versão, o menu permite consultar e selecionar produtos, mas não oferece funcionalidades para cadastrar, editar ou excluir produtos.
 
-### 4.8. Delivery e relatório de vendas
+### 4.4. Consultas de pedidos
 
-- Lista entregas associadas à tabela `entregas`, exceto pedidos entregues ou cancelados.
-- Exibe pedido, cliente, endereço, situação e pagamento.
-- Antes de atualizar uma entrega, verifica se o pedido existe, é do tipo `entrega` e ainda não foi encerrado.
-- O relatório geral apresenta quantidade de pedidos pagos, pedidos aguardando pagamento, faturamento total e totais recebidos em dinheiro, Pix e cartão.
+O sistema permite:
+
+- Consultar um pedido pelo número de identificação.
+- Listar todos os pedidos cadastrados.
+- Visualizar os dados do cliente.
+- Consultar os produtos e suas quantidades.
+- Visualizar subtotais e valor total.
+- Conferir a taxa de entrega.
+- Verificar a situação do pagamento.
+- Consultar cortesias registradas.
+
+### 4.5. Sistema de pagamentos
+
+O módulo de pagamentos permite registrar operações utilizando três formas:
+
+- Dinheiro.
+- Pix.
+- Cartão.
+
+Antes de iniciar um pagamento, o sistema verifica se existe um caixa aberto.
+
+Também realiza validações para impedir pagamentos de pedidos inexistentes, já pagos, cancelados ou sem produtos cadastrados.
+
+**Pagamento em dinheiro:**
+
+1. O sistema apresenta o total do pedido.
+2. Solicita o valor recebido.
+3. Verifica se o valor é suficiente.
+4. Calcula o troco.
+5. Verifica a disponibilidade de dinheiro físico no caixa.
+6. Solicita confirmação do recebimento.
+7. Registra o pagamento no banco de dados.
+
+**Tratamento da falta de troco:**
+
+Quando o caixa não possui dinheiro físico suficiente para devolver o troco, o sistema oferece uma cortesia:
+
+- Troco inferior a R$ 10,00: refrigerante.
+- Troco igual ou superior a R$ 10,00: pizza de calabresa.
+
+A cortesia é registrada separadamente dos produtos cobrados, sem alterar o valor total do pedido.
+
+### 4.6. Atualização de status e cancelamento
+
+O sistema acompanha o andamento dos pedidos por meio dos seguintes status:
+
+| Status | Significado |
+|---|---|
+| `aberto` | Pedido criado. |
+| `em_preparo` | Pedido em preparação. |
+| `pronto` | Pedido pronto. |
+| `entregue` | Pedido entregue. |
+| `finalizado` | Pedido encerrado após a confirmação da finalização. |
+| `cancelado` | Pedido cancelado. |
+
+O fluxo de atualização normalmente segue:
+
+```text
+Aberto → Em preparo → Pronto → Entregue
+```
+
+No caso de delivery, quando o pedido está pronto, o sistema pergunta se o entregador saiu. Quando confirmado, registra essa informação e apresenta a situação como "Saiu para entrega".
+
+**Cancelamento de pedidos:**
+
+- Solicita o número do pedido.
+- Verifica se o pedido pode ser cancelado.
+- Solicita confirmação do usuário.
+- Atualiza o status para `cancelado`.
+- Libera a mesa associada, quando aplicável.
+
+Pedidos pagos não podem ser cancelados diretamente: é necessário registrar o estorno primeiro.
+
+### 4.7. Finalização de pedidos
+
+A opção 16 permite finalizar um pedido que já recebeu pagamento.
+
+O sistema:
+
+1. Solicita o número do pedido.
+2. Verifica se o pedido existe.
+3. Confere se ele já está encerrado.
+4. Verifica se o pagamento foi registrado.
+5. Solicita confirmação da finalização.
+6. Atualiza o status para `finalizado`.
+7. Libera a mesa associada, quando aplicável.
+
+Pedidos sem pagamento não podem ser finalizados.
+
+### 4.8. Estorno de pedidos pagos
+
+A opção 17 permite registrar o estorno de um pedido que já foi pago.
+
+O processo inclui:
+
+1. Solicitação do número do pedido.
+2. Verificação da existência do pedido.
+3. Confirmação de que o pagamento foi registrado.
+4. Verificação de que ainda não existe um estorno associado.
+5. Consulta do valor e da forma de pagamento.
+6. Apresentação dos dados para conferência.
+7. Confirmação de que a devolução foi realizada.
+8. Registro do estorno no banco de dados.
+9. Atualização do pedido para `cancelado`.
+10. Liberação da mesa associada, quando aplicável.
+
+O sistema também impede o registro de mais de um estorno para o mesmo pedido.
+
+**Importante:** o programa registra o estorno no banco de dados, mas não realiza automaticamente transferências, devoluções via Pix ou operações em instituições financeiras. A devolução efetiva precisa ser realizada externamente e confirmada pelo usuário.
+
+### 4.9. Sistema de mesas
+
+O sistema inicializa dez mesas e permite:
+
+- Consultar a situação das mesas.
+- Ocupar uma mesa.
+- Reservar uma mesa.
+- Liberar uma mesa.
+
+Antes de realizar essas operações, o programa verifica a disponibilidade da mesa e a existência de pedidos ativos associados.
+
+Uma mesa vinculada a um pedido em andamento não pode ser liberada até que o pedido seja encerrado ou cancelado.
+
+### 4.10. Sistema de caixa
+
+O módulo de caixa possui um submenu próprio, com cinco funcionalidades:
+
+| Opção | Funcionalidade |
+|---:|---|
+| 1 | Abrir caixa |
+| 2 | Consultar resumo do caixa |
+| 3 | Registrar entrada ou retirada |
+| 4 | Fechar caixa |
+| 5 | Consultar histórico de caixas |
+| 0 | Voltar ao menu principal |
+
+**Abertura de caixa:** solicita o valor inicial em dinheiro e registra a data e o horário da abertura. Não permite abrir outro caixa enquanto houver um aberto.
+
+**Resumo financeiro:** apresenta:
+
+- Vendas em dinheiro.
+- Vendas em Pix.
+- Vendas em cartão.
+- Faturamento.
+- Quantidade de pedidos pagos.
+- Entradas extras.
+- Retiradas.
+- Dinheiro físico disponível.
+
+**Movimentações:** permite registrar entradas e retiradas, exigindo valor positivo e descrição do motivo. O sistema verifica se existe dinheiro físico suficiente antes de permitir uma retirada.
+
+**Fechamento:** apresenta os valores registrados, solicita a quantia de dinheiro efetivamente contada e calcula a diferença entre o valor esperado e o valor informado. O fechamento exige confirmação.
+
+**Histórico:** permite consultar caixas anteriores, incluindo datas, valores, faturamento, quantidade de pedidos e diferenças registradas.
+
+Os valores do caixa consideram os pagamentos em dinheiro, os trocos, as movimentações e os estornos registrados.
+
+### 4.11. Delivery
+
+O módulo de delivery permite:
+
+- Listar entregas pendentes.
+- Consultar número do pedido.
+- Visualizar nome do cliente.
+- Consultar endereço de entrega.
+- Verificar situação do pedido.
+- Conferir situação do pagamento.
+- Atualizar o andamento da entrega.
+
+O sistema utiliza uma tabela específica para identificar os pedidos pertencentes ao fluxo de delivery.
+
+Pedidos entregues, finalizados ou cancelados deixam de aparecer na listagem de entregas pendentes.
+
+### 4.12. Relatório geral de vendas
+
+A opção 15 apresenta um relatório consolidado das operações financeiras.
+
+O relatório contém:
+
+- Quantidade de pedidos pagos.
+- Quantidade de pedidos aguardando pagamento.
+- Faturamento líquido.
+- Total de estornos.
+- Valores recebidos em dinheiro.
+- Valores recebidos em Pix.
+- Valores recebidos em cartão.
+
+Os valores dos estornos são descontados dos totais correspondentes, permitindo visualizar o faturamento líquido registrado pelo sistema.
+
+---
 
 ## 5. Estrutura e funcionamento do código
 
-### 5.1. Organização dos arquivos
+### 5.1. Organização do código
 
-A versão fornecida contém um arquivo principal Python, `pizzariaV2.py`. O banco `pizzaria.db` é criado automaticamente na primeira execução, no diretório de trabalho em que o programa é iniciado.
+O projeto está organizado em um arquivo principal Python, responsável por executar as funções e controlar os módulos do sistema.
+
+O código utiliza funções para separar responsabilidades, facilitar a manutenção e organizar o funcionamento da aplicação.
+
+### 5.2. Estrutura de arquivos
+
+A estrutura recomendada para o repositório é:
 
 ```text
 pizzaria-dos-irmaos/
-├── pizzariaV2.py
-├── pizzaria.db                 # criado automaticamente ao executar
+│
+├── import sqlite3.py
+├── pizzaria.db
 ├── README.md
+│
 └── assets/
     ├── fluxogramas/
     └── prints/
 ```
 
-### 5.2. Banco de dados
+**Observações:**
 
-A função `conectar()` abre a conexão com o arquivo SQLite e ativa `PRAGMA foreign_keys = ON`. A função `criar_tabelas()` cria as tabelas caso ainda não existam, adiciona algumas colunas ausentes em bancos de versões anteriores, recupera nomes de itens antigos e prepara as mesas e o cardápio inicial.
+- `import sqlite3.py`: arquivo principal do programa.
+- `pizzaria.db`: banco de dados criado automaticamente durante a execução.
+- `README.md`: documentação do projeto.
+- `assets/fluxogramas/`: diagramas que representam o funcionamento do sistema.
+- `assets/prints/`: capturas de tela das funcionalidades.
+
+O arquivo `pizzaria.db` não precisa existir antes da primeira execução.
+
+### 5.3. Banco de dados SQLite
+
+O sistema utiliza SQLite para armazenar informações de maneira persistente.
+
+A função `conectar()` estabelece a conexão com o banco de dados e ativa a verificação de chaves estrangeiras.
+
+A função `criar_tabelas()` verifica e prepara a estrutura do banco, cria as tabelas necessárias, adiciona determinadas colunas ausentes em versões anteriores e insere os dados iniciais.
+
+O banco de dados possui as seguintes tabelas:
 
 | Tabela | Finalidade |
 |---|---|
-| `produtos` | Produtos, categorias, tamanhos e preços. |
-| `mesas` | Número e situação de cada mesa. |
-| `pedidos` | Cliente, modalidade, mesa/endereço, status, taxa e informações de pagamento. |
-| `itens_pedido` | Produtos e quantidades vinculados a cada pedido. |
-| `entregas` | Identifica pedidos que pertencem ao fluxo de delivery. |
-| `caixas` | Abertura, fechamento, valores e totais do caixa. |
-| `movimentacoes_caixa` | Entradas e retiradas vinculadas a um caixa. |
-| `cortesias_pedido` | Cortesias registradas separadamente dos itens cobrados. |
+| `produtos` | Armazena nome, categoria, tamanho e preço dos produtos. |
+| `mesas` | Armazena o número e a situação das mesas. |
+| `pedidos` | Armazena clientes, modalidade, endereço, status e informações de pagamento. |
+| `itens_pedido` | Registra os produtos e as quantidades associados aos pedidos. |
+| `entregas` | Identifica os pedidos que pertencem ao módulo de delivery. |
+| `caixas` | Armazena abertura, fechamento, valores e totais financeiros. |
+| `movimentacoes_caixa` | Registra entradas e retiradas de dinheiro. |
+| `cortesias_pedido` | Armazena cortesias concedidas aos clientes. |
+| `estornos_pedido` | Registra estornos de pagamentos realizados. |
 
-### 5.3. Funções principais
+As tabelas utilizam chaves primárias e relacionamentos por chaves estrangeiras para manter a relação entre os registros.
 
-| Grupo | Funções | Responsabilidade |
+### 5.4. Funções principais
+
+O código está dividido em grupos funcionais:
+
+| Grupo | Principais funções | Responsabilidade |
 |---|---|---|
-| Banco de dados | `conectar()`, `adicionar_coluna()`, `criar_tabelas()` | Conectar ao SQLite, criar estruturas e preparar dados iniciais. |
-| Validação e formatação | `normalizar()`, `dinheiro()`, `ler_inteiro()`, `ler_texto()`, `ler_opcao()`, `ler_sim_nao()`, `formatar_status()`, `ler_dinheiro()` | Padronizar textos, formatar valores e validar entradas. |
-| Apoio ao caixa | `caixa_aberto()`, `exigir_caixa()`, `calcular_resumo_caixa()`, `calcular_dinheiro_fisico()`, `registrar_cortesia()`, `resolver_falta_troco()` | Verificar caixa, consolidar valores e tratar falta de troco. |
-| Caixa | `abrir_caixa()`, `mostrar_resumo_caixa()`, `movimentar_caixa()`, `fechar_caixa()`, `historico_caixas()`, `menu_caixa()` | Controlar o ciclo do caixa e suas movimentações. |
-| Cardápio | `mostrar_cardapio()`, `selecionar_produto()` | Consultar produtos e localizar um produto pelo nome completo. |
-| Mesas | `mostrar_mesas()`, `ocupar_mesa()`, `reservar_mesa()`, `liberar_mesa()` | Consultar e alterar a situação das mesas. |
-| Pedidos | `criar_pedido()`, `calcular_total()`, `mostrar_pedido()`, `listar_pedidos()`, `consultar_pedido()` | Criar, calcular, apresentar e consultar pedidos. |
-| Pagamento | `finalizar_pagamento()` | Validar e registrar pagamentos. |
-| Status e cancelamento | `atualizar_status_pedido()`, `atualizar_status()`, `cancelar_pedido()` | Avançar status e cancelar pedidos elegíveis. |
-| Delivery | `listar_entregas()`, `atualizar_entrega()` | Consultar entregas pendentes e encaminhar atualização. |
-| Relatórios e navegação | `relatorio_vendas()`, `menu_principal()` | Consolidar vendas e controlar o menu principal. |
+| Banco de dados | `conectar()`, `adicionar_coluna()`, `criar_tabelas()` | Conectar ao SQLite e preparar as tabelas. |
+| Funções auxiliares | `normalizar()`, `dinheiro()`, `ler_inteiro()`, `ler_texto()`, `ler_opcao()`, `ler_sim_nao()`, `ler_dinheiro()` | Validar entradas e formatar informações. |
+| Caixa | `abrir_caixa()`, `mostrar_resumo_caixa()`, `movimentar_caixa()`, `fechar_caixa()`, `historico_caixas()` | Controlar as operações financeiras. |
+| Cardápio | `mostrar_cardapio()`, `selecionar_produto()` | Exibir e localizar produtos. |
+| Mesas | `mostrar_mesas()`, `ocupar_mesa()`, `reservar_mesa()`, `liberar_mesa()` | Gerenciar a disponibilidade das mesas. |
+| Pedidos | `criar_pedido()`, `calcular_total()`, `mostrar_pedido()`, `listar_pedidos()`, `consultar_pedido()` | Criar, calcular e consultar pedidos. |
+| Pagamentos | `finalizar_pagamento()` | Registrar pagamentos e validar as condições necessárias. |
+| Status e cancelamento | `atualizar_status_pedido()`, `atualizar_status()`, `cancelar_pedido()` | Controlar o andamento e o cancelamento dos pedidos. |
+| Finalização e estorno | `finalizar_pedido()`, `realizar_estorno()` | Encerrar pedidos pagos e registrar devoluções. |
+| Delivery | `listar_entregas()`, `atualizar_entrega()` | Consultar e atualizar entregas. |
+| Relatórios | `relatorio_vendas()` | Consolidar informações financeiras. |
+| Navegação | `menu_caixa()`, `menu_principal()` | Controlar os menus e a navegação do programa. |
 
-### 5.4. Fluxo de execução
+### 5.5. Fluxo de execução
 
-1. O interpretador executa o bloco protegido por `if __name__ == "__main__"`.
-2. `menu_principal()` chama `criar_tabelas()` antes de exibir as opções.
-3. O sistema apresenta o menu e lê a opção digitada.
-4. A estrutura `if / elif / else` encaminha para a função correspondente ou informa opção inválida.
-5. As funções solicitam dados, aplicam validações e executam consultas ou alterações no SQLite.
-6. Ao terminar uma operação, o controle retorna ao menu principal. A opção `0` encerra o laço.
-7. `KeyboardInterrupt` é tratado com uma mensagem de encerramento; erros `sqlite3.Error` são exibidos no bloco principal.
+O funcionamento geral do programa segue uma sequência:
 
-### 5.5. Conceitos de programação aplicados
+1. Inicialização do programa.
+2. Preparação e conexão com o banco SQLite.
+3. Criação ou verificação das tabelas.
+4. Cadastro das dez mesas iniciais.
+5. Inserção do cardápio inicial, caso não existam produtos cadastrados.
+6. Exibição do menu principal.
+7. Seleção da funcionalidade desejada.
+8. Solicitação e validação dos dados.
+9. Processamento da operação.
+10. Registro ou atualização das informações no banco.
+11. Retorno ao menu principal.
 
-- Funções para dividir o sistema em responsabilidades.
-- Condicionais `if`, `elif` e `else` para decisões e regras de negócio.
-- Laços `while` para manter menus e repetir entradas inválidas.
-- Laços `for` e `range()` para percorrer registros e criar as dez mesas.
-- Dicionários e tuplas para organizar opções e dados.
-- Tratamento de exceções com `try / except` nas entradas numéricas e na execução principal.
-- Operações SQL `CREATE`, `SELECT`, `INSERT` e `UPDATE`.
+O ciclo continua até que o usuário selecione a opção `0`.
+
+### 5.6. Conceitos de programação utilizados
+
+O desenvolvimento do sistema aplica diferentes conceitos fundamentais de programação:
+
+| Conceito | Aplicação |
+|---|---|
+| Variáveis | Armazenamento temporário de informações. |
+| Funções | Separação das responsabilidades do sistema. |
+| Condicionais (`if`, `elif`, `else`) | Tomada de decisões e validação de condições. |
+| Laços (`while`, `for`) | Repetição de menus e processamento de dados. |
+| Listas e tuplas | Organização e manipulação de informações. |
+| Dicionários | Associação de opções e valores. |
+| Tratamento de exceções (`try`, `except`) | Tratamento de entradas inválidas e erros do banco. |
+| SQL | Manipulação dos dados armazenados no SQLite. |
+| Modularização | Organização do programa em funções e módulos lógicos. |
+
+---
 
 ## 6. Fluxogramas
 
-Os oito diagramas a seguir acompanham o código e detalham a visão geral e os principais módulos. Clique nas imagens para abrir os arquivos em tamanho original.
+O projeto possui fluxogramas que representam o funcionamento geral e os processos internos do sistema.
 
-### 6.1. Visão geral do sistema
+Os diagramas foram desenvolvidos para documentar as etapas, decisões, validações e operações realizadas durante a execução do programa.
 
-Apresenta a inicialização, a preparação do SQLite, o menu principal e o direcionamento para as funcionalidades.
+Os fluxogramas específicos contemplam:
 
-[![Visão geral](assets/fluxogramas/01-visao-geral.png)](assets/fluxogramas/01-visao-geral.png)
+1. Visão geral do sistema.
+2. Criação de pedidos.
+3. Realização de pagamentos.
+4. Atualização de status e cancelamento.
+5. Sistema de caixa.
+6. Gerenciamento de mesas.
+7. Sistema de delivery.
+8. Consultas, cardápio e relatórios.
 
-### 6.2. Criação de pedidos
+A divisão em diagramas específicos facilita a compreensão da lógica de cada funcionalidade, evitando que todas as operações sejam representadas em um único fluxograma extenso.
 
-Representa a identificação do cliente, a escolha da modalidade, as verificações de mesa ou endereço de delivery, a inclusão de produtos e a finalização do pedido.
+Os fluxogramas devem ser disponibilizados no repositório, preferencialmente na pasta `assets/fluxogramas/`.
 
-[![Criação de pedidos](assets/fluxogramas/02-criacao-de-pedidos.png)](assets/fluxogramas/02-criacao-de-pedidos.png)
-
-### 6.3. Realização de pagamentos
-
-Mostra as verificações do caixa e do pedido, a seleção da forma de pagamento, o cálculo do troco e o registro do pagamento.
-
-[![Pagamentos](assets/fluxogramas/03-realizacao-de-pagamentos.png)](assets/fluxogramas/03-realizacao-de-pagamentos.png)
-
-### 6.4. Atualização de status e cancelamento
-
-Apresenta as transições de status, a confirmação de saída do entregador e as condições que permitem ou impedem o cancelamento.
-
-[![Status e cancelamento](assets/fluxogramas/04-atualizacao-de-status-e-cancelamento.png)](assets/fluxogramas/04-atualizacao-de-status-e-cancelamento.png)
-
-### 6.5. Sistema de caixa
-
-Detalha abertura, resumo, entradas e retiradas, conferência, fechamento e histórico.
-
-[![Sistema de caixa](assets/fluxogramas/05-sistema-de-caixa.png)](assets/fluxogramas/05-sistema-de-caixa.png)
-
-### 6.6. Gerenciamento de mesas
-
-Mostra consulta, ocupação, reserva e liberação, incluindo a verificação de pedidos em andamento.
-
-[![Gerenciamento de mesas](assets/fluxogramas/06-gerenciamento-de-mesas.png)](assets/fluxogramas/06-gerenciamento-de-mesas.png)
-
-### 6.7. Gerenciamento de delivery
-
-Apresenta a listagem de entregas pendentes e a validação antes da atualização do andamento.
-
-[![Delivery](assets/fluxogramas/07-gerenciamento-de-delivery.png)](assets/fluxogramas/07-gerenciamento-de-delivery.png)
-
-### 6.8. Consultas e relatórios
-
-Reúne consulta individual, listagem de pedidos, exibição do cardápio e relatório de vendas.
-
-[![Consultas e relatórios](assets/fluxogramas/08-consultas-e-relatorios.png)](assets/fluxogramas/08-consultas-e-relatorios.png)
-
-**Arquivos complementares:** o diretório `assets/fluxogramas/` também contém a versão editável em Mermaid e o PDF com os diagramas.
+---
 
 ## 7. Demonstração do sistema
 
-As imagens abaixo são capturas reais fornecidas junto ao projeto. Todas as dez capturas individuais foram mantidas na pasta `assets/prints/`. Algumas registram mensagens equivalentes em capturas separadas; elas foram preservadas para não descartar material enviado.
+A demonstração permite visualizar o funcionamento das principais operações da aplicação.
 
-### 7.1. Menu principal
+Entre as funcionalidades que podem ser apresentadas estão:
 
-Apresenta as opções disponíveis para navegar pelos módulos do sistema.
+- Menu principal.
+- Criação de pedidos.
+- Seleção de produtos.
+- Consulta detalhada de pedidos.
+- Atualização de status.
+- Cancelamento de pedidos.
+- Validação de produtos inexistentes.
+- Registro de pagamentos.
+- Controle de caixa.
+- Acompanhamento de entregas.
+- Finalização de pedidos.
+- Registro de estornos.
+- Relatório geral de vendas.
 
-![Menu principal](assets/prints/01-menu-principal.png)
+As capturas de tela devem ser organizadas na pasta `assets/prints/`.
 
-### 7.2. Criação do pedido
-
-Demonstra a solicitação do cliente e a confirmação da criação do pedido e inclusão do produto.
-
-![Criação do pedido](assets/prints/02-criacao-do-pedido.png)
-
-### 7.3. Consulta do pedido
-
-Exibe o identificador, cliente, modalidade, produto, quantidade, total e situação do pagamento.
-
-![Consulta do pedido](assets/prints/03-consulta-do-pedido.png)
-
-### 7.4. Atualização de status
-
-Mostra a alteração do status do pedido para “Em preparo”.
-
-![Atualização de status](assets/prints/04-atualizacao-de-status.png)
-
-### 7.5. Cancelamento confirmado
-
-Registra a confirmação do usuário e a mensagem de cancelamento concluído.
-
-![Cancelamento confirmado](assets/prints/05-cancelamento-confirmado.png)
-
-### 7.6. Validação de produto não encontrado
-
-Demonstra a mensagem apresentada quando o nome do produto não corresponde à forma esperada, incluindo a orientação para informar o tamanho da pizza.
-
-![Produto não encontrado](assets/prints/06-validacao-produto-nao-encontrado.png)
-
-### 7.7. Confirmação de pedido — captura adicional
-
-Captura adicional da mensagem de pedido criado e produto adicionado com sucesso.
-
-![Confirmação de pedido](assets/prints/07-confirmacao-de-pedido.png)
-
-### 7.8. Mensagem de produto não encontrado — captura adicional
-
-Captura adicional da validação de produto não localizado.
-
-![Mensagem de produto não encontrado](assets/prints/08-mensagem-de-produto-nao-encontrado.png)
-
-### 7.9. Opção inválida
-
-Demonstra o tratamento de uma opção fora do intervalo do menu.
-
-![Opção inválida](assets/prints/09-opcao-invalida.png)
-
-### 7.10. Cancelamento confirmado — captura adicional
-
-Captura adicional da confirmação e conclusão do cancelamento.
-
-![Cancelamento adicional](assets/prints/10-cancelamento-confirmado-detalhe.png)
+---
 
 ## 8. Pré-requisitos
 
-- **Python:** a sintaxe utilizada requer Python 3.6 ou superior. Para uma instalação atual e com suporte, recomenda-se utilizar uma versão estável recente do Python 3.
-- **SQLite:** o código utiliza a operação `ON CONFLICT ... DO UPDATE`, disponível a partir do SQLite 3.24.0. A versão da biblioteca SQLite vinculada ao Python deve ser igual ou superior a essa.
-- **Terminal:** Prompt de Comando, PowerShell, terminal integrado do VS Code ou terminal de outro sistema operacional.
-- **Editor (opcional):** Visual Studio Code ou outro editor compatível com Python.
-- **Conexão com a internet:** necessária apenas para baixar Python, VS Code ou extensões; não é necessária para executar o sistema depois de instalado.
+Para executar o sistema, são necessários:
 
-O módulo `sqlite3` já faz parte da biblioteca padrão do Python. Não é necessário instalar o SQLite separadamente para o uso normal do programa.
+- **Python 3:** instalação do interpretador Python.
+- **SQLite:** utilizado por meio do módulo `sqlite3`, já incluído na biblioteca padrão do Python.
+- **Terminal:** Prompt de Comando, PowerShell ou terminal integrado do VS Code.
+- **Editor de código (opcional):** Visual Studio Code ou outro editor compatível.
 
-Para verificar as versões instaladas:
+A biblioteca SQLite vinculada ao Python precisa ser da versão **3.24.0 ou superior**, devido à utilização do comando SQL `ON CONFLICT ... DO UPDATE`.
+
+Não é necessário instalar bibliotecas externas.
+
+Para verificar a instalação do Python:
 
 ```bash
 python --version
+```
+
+Para verificar a versão do SQLite:
+
+```bash
 python -c "import sqlite3; print(sqlite3.sqlite_version)"
 ```
 
-No Windows, também é possível usar `py` no lugar de `python`.
+No Windows, também é possível utilizar o comando `py` no lugar de `python`.
+
+---
 
 ## 9. Tutorial de instalação e execução
 
 ### 9.1. Instalar o Python
 
-1. Acesse [python.org/downloads](https://www.python.org/downloads/).
-2. Baixe uma versão estável atual do Python 3 compatível com seu sistema operacional.
+1. Acesse o site oficial: https://www.python.org/downloads/
+2. Baixe uma versão estável do Python 3.
 3. Execute o instalador.
-4. **No Windows:** marque a opção **Add Python to PATH**, se ela estiver disponível na primeira tela do instalador.
+4. No Windows, marque a opção **Add Python to PATH**, se disponível.
 5. Conclua a instalação.
-6. Abra o Prompt de Comando ou PowerShell e execute:
+
+Abra o terminal e verifique:
 
 ```powershell
 py --version
-py -c "import sqlite3; print(sqlite3.sqlite_version)"
 ```
 
-Se `py` não for reconhecido, tente:
+Se o comando não funcionar, tente:
 
 ```powershell
 python --version
-python -c "import sqlite3; print(sqlite3.sqlite_version)"
 ```
-
-Confirme que o Python está instalado e que a versão do SQLite exibida é 3.24.0 ou superior.
 
 ### 9.2. Instalar o Visual Studio Code
 
-1. Acesse [code.visualstudio.com](https://code.visualstudio.com/).
-2. Baixe o instalador correspondente ao seu sistema operacional.
-3. Execute o instalador e conclua as etapas indicadas.
+1. Acesse https://code.visualstudio.com/.
+2. Baixe o instalador correspondente ao sistema operacional.
+3. Execute o instalador.
 4. Abra o Visual Studio Code.
 
 ### 9.3. Preparar a pasta do projeto
 
-1. Crie uma pasta no computador com o nome `pizzaria-dos-irmaos`.
-2. Coloque dentro dela o arquivo `pizzariaV2.py`.
-3. Se estiver usando o pacote de documentação, mantenha também o `README.md` e a pasta `assets`.
-4. No VS Code, clique em **Arquivo > Abrir Pasta...** e selecione `pizzaria-dos-irmaos`.
+1. Crie uma pasta chamada `pizzaria-dos-irmaos`.
+2. Coloque o arquivo `import sqlite3.py` dentro dela.
+3. Coloque também o `README.md`.
+4. Se disponíveis, adicione as pastas `assets/fluxogramas/` e `assets/prints/`.
 
-A estrutura mínima para executar o programa é:
+A estrutura mínima para execução é:
 
 ```text
 pizzaria-dos-irmaos/
-└── pizzariaV2.py
+├── import sqlite3.py
+└── README.md
 ```
 
 ### 9.4. Instalar a extensão Python no VS Code
 
-1. No VS Code, clique no ícone **Extensões** na barra lateral (ou pressione `Ctrl + Shift + X`).
-2. Pesquise por **Python**.
-3. Instale a extensão **Python**, publicada pela Microsoft.
-4. Se o VS Code solicitar, selecione o interpretador Python instalado: pressione `Ctrl + Shift + P`, procure **Python: Select Interpreter** e escolha a instalação desejada.
+1. Abra o VS Code.
+2. Acesse a área de extensões com `Ctrl + Shift + X`.
+3. Pesquise por **Python**.
+4. Instale a extensão publicada pela Microsoft.
+5. Pressione `Ctrl + Shift + P`.
+6. Pesquise por **Python: Select Interpreter**.
+7. Selecione a instalação do Python.
 
-A extensão auxilia na edição e execução, mas o programa também pode ser iniciado diretamente pelo terminal.
+### 9.5. Abrir a pasta do projeto
 
-### 9.5. Abrir o terminal integrado
+No VS Code:
 
-No VS Code, selecione **Terminal > Novo Terminal**. O terminal deverá abrir na pasta do projeto. Confira o conteúdo da pasta com:
-
-```powershell
- dir
-```
-
-Verifique se `pizzariaV2.py` aparece na listagem.
+1. Clique em **Arquivo > Abrir Pasta**.
+2. Selecione a pasta `pizzaria-dos-irmaos`.
+3. Confira se o arquivo Python está presente.
 
 ### 9.6. Executar o sistema
 
-No terminal integrado do VS Code, execute no Windows:
+Abra o terminal integrado pelo menu:
+
+**Terminal > Novo Terminal**
+
+No Windows, execute:
 
 ```powershell
-py pizzariaV2.py
+py "import sqlite3.py"
 ```
 
 Se o comando `py` não estiver disponível:
 
 ```powershell
-python pizzariaV2.py
+python "import sqlite3.py"
 ```
 
-No macOS ou Linux, normalmente utilize:
+No macOS ou Linux:
 
 ```bash
-python3 pizzariaV2.py
+python3 "import sqlite3.py"
 ```
+
+**Atenção:** como o nome do arquivo contém um espaço, é importante manter as aspas no comando de execução.
 
 ### 9.7. Utilizar o programa
 
-1. O sistema prepara o banco de dados e apresenta o menu principal.
-2. Digite o número da funcionalidade desejada e pressione `Enter`.
-3. Informe os dados solicitados pelo programa. Campos obrigatórios são validados e, quando aplicável, o sistema repete a solicitação até receber uma entrada válida.
-4. Para criar uma pizza, informe o nome e o tamanho no formato exibido no cardápio, por exemplo `Pizza de Calabresa (M)`.
-5. Para realizar pagamentos, abra o caixa primeiro.
-6. Para sair, digite `0` no menu principal.
+Após iniciar:
 
-Na primeira execução, o arquivo `pizzaria.db` é criado automaticamente no diretório de trabalho atual. Nas execuções seguintes, o programa reutiliza esse arquivo, preservando os registros. Faça cópias de segurança desse arquivo se precisar preservar os dados.
+1. O programa prepara o banco de dados.
+2. O menu principal é exibido.
+3. Digite o número da funcionalidade desejada.
+4. Informe os dados solicitados.
+5. Acompanhe as mensagens e os resultados apresentados.
+6. Para sair, selecione a opção `0`.
+
+Para realizar pagamentos, é necessário abrir o caixa primeiro.
+
+### 9.8. Banco de dados
+
+Na primeira execução, o sistema cria automaticamente o arquivo:
+
+```text
+pizzaria.db
+```
+
+Esse arquivo armazena as informações cadastradas durante a utilização do programa.
+
+Nas execuções seguintes, o sistema reutiliza o banco existente, preservando os registros.
+
+**Recomendação:** mantenha cópias de segurança do arquivo `pizzaria.db` caso precise preservar os dados cadastrados.
+
+---
 
 ## 10. Outras alternativas de execução
 
-O programa utiliza Python e módulos da biblioteca padrão, portanto pode ser executado em outros ambientes que tenham uma instalação compatível de Python e SQLite.
+Além do Visual Studio Code, o programa pode ser executado em outros ambientes que possuam Python instalado.
 
 | Ferramenta | Como executar |
 |---|---|
-| **IDLE** | Abra o arquivo `pizzariaV2.py` no IDLE e use **Run > Run Module** (ou `F5`). |
-| **Thonny** | Abra o arquivo no Thonny, selecione o interpretador Python instalado e clique em **Run**. |
-| **PyCharm** | Abra a pasta do projeto, configure um interpretador Python e execute `pizzariaV2.py`. |
-| **Terminal do sistema** | Acesse a pasta do projeto com `cd` e execute `py pizzariaV2.py` (Windows), `python pizzariaV2.py` ou `python3 pizzariaV2.py` (macOS/Linux). |
+| **IDLE** | Abra o arquivo Python e selecione Run > Run Module ou pressione `F5`. |
+| **Thonny** | Abra o arquivo e clique em Run. |
+| **PyCharm** | Abra a pasta do projeto, configure o interpretador Python e execute o arquivo principal. |
+| **Terminal** | Acesse a pasta do projeto e execute o comando correspondente ao sistema operacional. |
 
-Links oficiais: [IDLE / Python](https://docs.python.org/3/library/idle.html) · [Thonny](https://thonny.org/) · [PyCharm](https://www.jetbrains.com/pycharm/).
+Links oficiais:
+
+- Python / IDLE: https://www.python.org/
+- Thonny: https://thonny.org/
+- PyCharm: https://www.jetbrains.com/pycharm/
+
+---
 
 ## 11. Possíveis erros e soluções
 
 | Mensagem / situação | Possível causa | Solução |
 |---|---|---|
-| `py` ou `python` não é reconhecido | Python não foi instalado ou não foi adicionado ao PATH. | Reinstale o Python marcando **Add Python to PATH**, ou utilize o caminho do executável instalado. No Windows, teste também `python` e `py`. |
-| `can't open file 'pizzariaV2.py'` | O terminal está em outra pasta ou o arquivo tem outro nome. | Abra a pasta correta no VS Code e confira o nome com `dir` (Windows) ou `ls` (macOS/Linux). |
-| `No module named sqlite3` | Instalação do Python incompleta ou distribuição personalizada sem o módulo. | Utilize uma distribuição oficial do Python que inclua `sqlite3`. O projeto não requer instalação via `pip` desse módulo. |
-| Erro relacionado a `ON CONFLICT ... DO UPDATE` / sintaxe SQL | A biblioteca SQLite vinculada ao Python pode ser anterior à versão 3.24.0. | Verifique com `python -c "import sqlite3; print(sqlite3.sqlite_version)"` e utilize uma instalação do Python vinculada a SQLite 3.24.0 ou superior. |
-| `sqlite3.Error` exibido pelo programa | O SQLite retornou um erro durante uma operação. | Leia a mensagem exibida, confira se a pasta permite gravação e se o arquivo `pizzaria.db` não está bloqueado ou danificado. Faça backup antes de qualquer intervenção no banco. |
-| Produto não encontrado | O nome digitado não corresponde exatamente ao nome completo cadastrado; para pizzas, o tamanho também faz parte do nome. | Consulte o cardápio e informe, por exemplo, `Pizza de Frango (M)`. A comparação ignora diferenças entre maiúsculas/minúsculas e espaços excedentes. |
-| Pagamento bloqueado | Não há caixa aberto, o pedido não existe, já foi pago, está cancelado ou não possui produtos. | Abra o caixa quando necessário e confira o número, o status e os itens do pedido. |
-| Mesa indisponível ou com pedido ativo | A mesa não está disponível para a operação ou já possui pedido não encerrado. | Consulte as mesas e finalize ou cancele o pedido associado antes de tentar liberar a mesa. |
-| Valor de entrada inválido | Foi digitado texto em vez de número ou valor fora do intervalo aceito. | Digite um número inteiro ou valor monetário no formato solicitado. Para dinheiro, o sistema aceita vírgula ou ponto decimal. |
+| `py` ou `python` não é reconhecido | Python não instalado ou não configurado no PATH. | Verifique a instalação e configure o PATH. |
+| Arquivo não encontrado | Terminal aberto em uma pasta diferente da localização do código. | Abra a pasta correta e confira o nome do arquivo. |
+| Erro relacionado a `ON CONFLICT ... DO UPDATE` | Versão do SQLite anterior à 3.24.0. | Atualize a instalação do Python ou utilize uma versão compatível do SQLite. |
+| `sqlite3.Error` | Problema durante uma operação no banco de dados. | Confira a mensagem, as permissões da pasta e a integridade do banco. |
+| Produto não encontrado | Nome informado diferente do cadastrado ou tamanho não especificado. | Consulte o cardápio e informe o nome completo do produto. |
+| Pagamento bloqueado | Caixa fechado, pedido inexistente, cancelado, já pago ou sem produtos. | Confira as condições do pedido e abra o caixa quando necessário. |
+| Mesa indisponível | Mesa ocupada, reservada ou associada a pedido ativo. | Consulte a situação da mesa e verifique o pedido associado. |
+| Valor inválido | Entrada incompatível com o formato solicitado. | Informe um número ou valor monetário válido. |
+| Pedido pago não pode ser cancelado | O sistema exige o registro do estorno antes do cancelamento. | Utilize a opção 17 e siga as confirmações solicitadas. |
+| Pedido não pode ser finalizado | Pedido inexistente, já encerrado ou sem pagamento. | Confira o número, o status e a situação do pagamento. |
 
-**Comportamentos previstos pelo código:** opções inválidas no menu principal são informadas; funções de leitura repetem solicitações inválidas; pedidos pagos não podem ser cancelados sem estorno prévio; pagamentos exigem caixa aberto.  
-**Possíveis problemas de ambiente:** falha de PATH, versão antiga do SQLite, falta de permissão de gravação ou arquivo de banco danificado dependem da configuração do computador e não indicam, por si só, um defeito na lógica do programa.
+**Importante:** não exclua o arquivo `pizzaria.db` sem fazer uma cópia de segurança, pois ele contém os registros persistidos do sistema.
+
+---
 
 ## 12. Considerações finais
 
-O projeto **Pizzaria dos Irmãos** reúne, em uma aplicação Python de terminal, funcionalidades de pedidos, cardápio, mesas, pagamentos, caixa, delivery e relatório de vendas. Seu desenvolvimento aplica conceitos fundamentais de programação estruturada, modularização por funções, validação de entradas, tratamento de exceções e persistência de dados com SQLite.
+O projeto **Pizzaria dos Irmãos** reúne, em uma aplicação desenvolvida em Python, funcionalidades essenciais para o gerenciamento de uma pizzaria.
 
-A integração entre os módulos representa o principal desafio técnico do sistema, pois as operações compartilham informações: um pedido pode ocupar uma mesa, receber pagamento associado a um caixa, avançar de status e, no caso de delivery, ser acompanhado até a conclusão.
+Durante seu desenvolvimento, foram aplicados conceitos fundamentais de programação, como funções, condicionais, laços de repetição, validações, tratamento de exceções, manipulação de dados e integração com banco de dados relacional.
 
-Como possibilidades de evolução apontadas na apresentação, ficam a criação de uma interface gráfica, o cadastro e a edição de produtos, relatórios mais detalhados e testes automatizados.
+Um dos principais desafios foi integrar os diferentes módulos, garantindo que pedidos, pagamentos, mesas, delivery e caixa compartilhassem informações de maneira organizada.
+
+A utilização do SQLite possibilitou armazenar os dados de forma persistente, enquanto a modularização por funções contribuiu para organizar a estrutura do código.
+
+Como possibilidades de evolução, destacam-se:
+
+- Desenvolvimento de uma interface gráfica.
+- Cadastro, edição e exclusão de produtos.
+- Ampliação dos relatórios financeiros.
+- Implementação de testes automatizados.
+- Melhorias na experiência de utilização.
+
+O desenvolvimento do sistema proporcionou a aplicação prática dos conteúdos estudados, demonstrando como diferentes conceitos de programação podem ser integrados para solucionar um problema real.
 
 ---
 
 ## Licença e uso
 
-Não foi fornecida uma licença de distribuição para este projeto. Antes de publicar o repositório como software de uso público, a equipe deve definir e incluir um arquivo de licença, caso deseje estabelecer permissões formais de reutilização.
+Este projeto foi desenvolvido para fins acadêmicos na disciplina de Coding.
+
+Não foi definida uma licença de distribuição para o projeto. Caso a equipe deseje estabelecer permissões formais de reutilização e redistribuição, deverá adicionar um arquivo de licença ao repositório.
