@@ -1,4 +1,4 @@
-# 🍕 Pizzaria dos Irmãos
+# Pizzaria dos Irmãos
 
 Sistema de gerenciamento de pedidos, mesas, caixa e delivery, desenvolvido em Python com persistência de dados em SQLite. O programa funciona em modo texto (terminal), apresentando menus para que o usuário registre pedidos, acompanhe seu andamento e controle operações financeiras da pizzaria.
 
